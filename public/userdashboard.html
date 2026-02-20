@@ -36,6 +36,10 @@
       const balanceEl = document.getElementById('balanceDisplay');
       const messageEl = document.getElementById('message');
       const partyBg = document.getElementById('partyBg');
+      const API_BASE =
+        window.location.hostname === 'localhost'
+          ? 'http://localhost:3000'
+          : 'https://YOUR-RAILWAY-APP-URL.up.railway.app';
 
       function triggerParty() {
         partyBg.classList.add('active');
@@ -66,7 +70,7 @@
         messageEl.className = 'message';
 
         try {
-          const res = await fetch('/api/balance', {
+          const res = await fetch(`${API_BASE}/api/balance`, {
             method: 'GET',
             credentials: 'include',
           });
