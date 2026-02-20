@@ -1,0 +1,6 @@
+node_modules/
+kodbank.db
+kodbank.db-journal
+.env
+*.log
+.DS_Store

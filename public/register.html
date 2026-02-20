@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Kodbank – Register</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="card">
+      <div class="card-header">
+        <div class="brand">
+          <div class="brand-logo">K</div>
+          <div class="brand-text">
+            <span class="brand-name">Kodbank</span>
+            <span class="brand-tagline">Secure digital balance vault</span>
+          </div>
+        </div>
+      </div>
+
+      <h1 class="card-title">Create your account</h1>
+      <p class="card-subtitle">
+        New customers start with an initial balance of <strong>100,000</strong>.
+      </p>
+
+      <form id="registerForm">
+        <div class="field">
+          <label for="uid">User ID</label>
+          <input id="uid" name="uid" type="text" required />
+        </div>
+
+        <div class="field">
+          <label for="uname">Username</label>
+          <input id="uname" name="uname" type="text" required />
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" required />
+        </div>
+
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" required />
+        </div>
+
+        <div class="field">
+          <label for="phone">Phone</label>
+          <input id="phone" name="phone" type="tel" required />
+        </div>
+
+        <div class="field">
+          <label for="role">Role</label>
+          <select id="role" name="role" required>
+            <option value="customer" selected>Customer</option>
+          </select>
+        </div>
+
+        <button type="submit" class="primary">Register</button>
+      </form>
+
+      <p class="helper-text">
+        Already registered?
+        <a href="login.html" class="link">Sign in to Kodbank</a>
+      </p>
+      <div id="message" class="message" style="display: none"></div>
+    </div>
+
+    <script>
+      const form = document.getElementById('registerForm');
+      const messageEl = document.getElementById('message');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        messageEl.style.display = 'none';
+        messageEl.textContent = '';
+        messageEl.className = 'message';
+
+        const payload = {
+          uid: form.uid.value.trim(),
+          uname: form.uname.value.trim(),
+          password: form.password.value,
+          email: form.email.value.trim(),
+          phone: form.phone.value.trim(),
+          role: form.role.value,
+        };
+
+        try {
+          const res = await fetch('/api/register', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(payload),
+          });
+
+          const data = await res.json().catch(() => ({}));
+          const text = data.message || (res.ok ? 'Registered.' : 'Something went wrong.');
+
+          messageEl.textContent = text;
+          messageEl.style.display = 'block';
+          messageEl.classList.add(res.ok ? 'success' : 'error');
+
+          if (res.ok) {
+            setTimeout(() => {
+              window.location.href = 'login.html';
+            }, 900);
+          }
+        } catch (err) {
+          messageEl.textContent = 'Network error. Please try again.';
+          messageEl.style.display = 'block';
+          messageEl.classList.add('error');
+        }
+      });
+    </script>
+  </body>
+</html>
+

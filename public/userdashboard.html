@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Kodbank – User Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="party-bg" id="partyBg"></div>
+
+    <div class="card dashboard">
+      <div class="card-header">
+        <div class="brand">
+          <div class="brand-logo">K</div>
+          <div class="brand-text">
+            <span class="brand-name">Kodbank</span>
+            <span class="brand-tagline">Customer balance dashboard</span>
+          </div>
+        </div>
+      </div>
+
+      <h1 class="card-title">Welcome to your vault</h1>
+      <p class="card-subtitle">
+        Keep your token safe. When you are ready, check your available balance.
+      </p>
+
+      <button id="checkBalanceBtn" class="primary">check balance</button>
+
+      <div id="balanceDisplay" class="balance-display"></div>
+      <div id="message" class="message" style="display: none"></div>
+    </div>
+
+    <script>
+      const checkBtn = document.getElementById('checkBalanceBtn');
+      const balanceEl = document.getElementById('balanceDisplay');
+      const messageEl = document.getElementById('message');
+      const partyBg = document.getElementById('partyBg');
+
+      function triggerParty() {
+        partyBg.classList.add('active');
+
+        const colors = ['#f97316', '#ec4899', '#22c55e', '#3b82f6', '#eab308', '#a855f7'];
+        const totalConfetti = 120;
+
+        for (let i = 0; i < totalConfetti; i++) {
+          const piece = document.createElement('span');
+          piece.className = 'confetti';
+          piece.style.left = Math.random() * 100 + '%';
+          piece.style.animationDelay = Math.random() * 0.8 + 's';
+          piece.style.backgroundColor = colors[i % colors.length];
+          piece.style.transform = 'translate3d(0, -' + (40 + Math.random() * 40) + 'px, 0)';
+          partyBg.appendChild(piece);
+        }
+
+        setTimeout(() => {
+          partyBg.classList.remove('active');
+          partyBg.innerHTML = '';
+        }, 3500);
+      }
+
+      checkBtn.addEventListener('click', async () => {
+        balanceEl.textContent = '';
+        messageEl.style.display = 'none';
+        messageEl.textContent = '';
+        messageEl.className = 'message';
+
+        try {
+          const res = await fetch('/api/balance', {
+            method: 'GET',
+            credentials: 'include',
+          });
+
+          const data = await res.json().catch(() => ({}));
+
+          if (!res.ok) {
+            const text = data.message || 'Unable to fetch balance.';
+            messageEl.textContent = text;
+            messageEl.style.display = 'block';
+            messageEl.classList.add('error');
+            return;
+          }
+
+          const balance = data.balance;
+          const text = `your balance is : ${balance}`;
+          balanceEl.textContent = text;
+          messageEl.textContent = 'Party time! Balance fetched successfully.';
+          messageEl.style.display = 'block';
+          messageEl.classList.add('success');
+
+          triggerParty();
+        } catch (err) {
+          messageEl.textContent = 'Network error. Please try again.';
+          messageEl.style.display = 'block';
+          messageEl.classList.add('error');
+        }
+      });
+    </script>
+  </body>
+</html>

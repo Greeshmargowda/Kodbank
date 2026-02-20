@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Kodbank – Login</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="card">
+      <div class="card-header">
+        <div class="brand">
+          <div class="brand-logo">K</div>
+          <div class="brand-text">
+            <span class="brand-name">Kodbank</span>
+            <span class="brand-tagline">Welcome back, customer</span>
+          </div>
+        </div>
+      </div>
+
+      <h1 class="card-title">Sign in</h1>
+      <p class="card-subtitle">Enter your username and password to continue.</p>
+
+      <form id="loginForm">
+        <div class="field">
+          <label for="uname">Username</label>
+          <input id="uname" name="uname" type="text" required />
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" required />
+        </div>
+
+        <button type="submit" class="primary">Login</button>
+      </form>
+
+      <p class="helper-text">
+        New to Kodbank?
+        <a href="register.html" class="link">Create a customer account</a>
+      </p>
+      <div id="message" class="message" style="display: none"></div>
+    </div>
+
+    <script>
+      const form = document.getElementById('loginForm');
+      const messageEl = document.getElementById('message');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        messageEl.style.display = 'none';
+        messageEl.textContent = '';
+        messageEl.className = 'message';
+
+        const payload = {
+          uname: form.uname.value.trim(),
+          password: form.password.value,
+        };
+
+        try {
+          const res = await fetch('/api/login', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(payload),
+          });
+
+          const data = await res.json().catch(() => ({}));
+          const text = data.message || (res.ok ? 'Login success.' : 'Invalid credentials.');
+
+          messageEl.textContent = text;
+          messageEl.style.display = 'block';
+          messageEl.classList.add(res.ok ? 'success' : 'error');
+
+          if (res.ok) {
+            setTimeout(() => {
+              window.location.href = 'userdashboard.html';
+            }, 700);
+          }
+        } catch (err) {
+          messageEl.textContent = 'Network error. Please try again.';
+          messageEl.style.display = 'block';
+          messageEl.classList.add('error');
+        }
+      });
+    </script>
+  </body>
+</html>
+
