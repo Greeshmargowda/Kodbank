@@ -12,16 +12,61 @@ const JWT_SECRET = process.env.JWT_SECRET || 'super-secret-kodbank-key';
 const FRONTEND_ORIGIN = process.env.FRONTEND_ORIGIN || 'http://localhost:3000';
 const isProduction = process.env.NODE_ENV === 'production';
 
+// Log configuration on startup
+console.log('Server Configuration:');
+console.log('  PORT:', PORT);
+console.log('  FRONTEND_ORIGIN:', FRONTEND_ORIGIN);
+console.log('  NODE_ENV:', process.env.NODE_ENV || 'development');
+console.log('  isProduction:', isProduction);
+
+// CORS configuration - allow Vercel frontend and localhost
 app.use(
   cors({
-    origin: FRONTEND_ORIGIN,
+    origin: function (origin, callback) {
+      // Allow requests with no origin (like mobile apps or curl requests)
+      if (!origin) return callback(null, true);
+      
+      const allowedOrigins = [
+        FRONTEND_ORIGIN,
+        'https://kodbank-tj5m.vercel.app',
+        'http://localhost:3000',
+        'http://localhost:5173',
+      ];
+      
+      // Allow any vercel.app subdomain
+      if (allowedOrigins.indexOf(origin) !== -1 || origin.includes('vercel.app')) {
+        callback(null, true);
+      } else {
+        console.log('CORS: Allowing origin:', origin);
+        callback(null, true); // Allow all for debugging
+      }
+    },
     credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
   })
 );
+
+// Trust proxy for Railway deployment
+app.set('trust proxy', 1);
+
+// Body parsing middleware
 app.use(express.json());
 app.use(cookieParser());
+
+// Serve static files from public directory
 app.use(express.static(path.join(__dirname, 'public')));
-app.set('trust proxy', 1);
+
+// Health check endpoint
+app.get('/api/health', (req, res) => {
+  res.json({ 
+    status: 'ok', 
+    timestamp: new Date().toISOString(),
+    frontendOrigin: FRONTEND_ORIGIN,
+    environment: process.env.NODE_ENV || 'development',
+    port: PORT
+  });
+});
 
 function createUser({ uid, uname, password, email, phone, role }, callback) {
   bcrypt.hash(password, 10, (err, hash) => {
@@ -171,7 +216,19 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'register.html'));
 });
 
-app.listen(PORT, () => {
-  console.log(`Kodbank server running on http://localhost:${PORT}`);
+// Start server
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`✅ Kodbank server running on port ${PORT}`);
+  console.log(`   Health check: http://localhost:${PORT}/api/health`);
+  console.log(`   Frontend origin: ${FRONTEND_ORIGIN}`);
+});
+
+// Handle uncaught errors
+process.on('uncaughtException', (err) => {
+  console.error('Uncaught Exception:', err);
+});
+
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('Unhandled Rejection at:', promise, 'reason:', reason);
 });
 
